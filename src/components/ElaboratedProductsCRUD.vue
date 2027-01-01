@@ -21,7 +21,7 @@
                         <template #tbody>
                             <tr class="totalrow">
                                 <td>{{ $t("Total ([0] products):").format(newep.products_in.length) }} </td>
-                                <td class="text-right" v-html="listobjects_sum(newep.products_in,'amount')"></td>
+                                <td class="text-right" v-html="round(listobjects_sum(newep.products_in,'amount'),3)"></td>
                                 <td></td>
                             </tr>
                         </template>
@@ -48,7 +48,7 @@
     import axios from 'axios'
     import { useStore } from '@/store.js'
     import ElaboratedProductsProductsInCRUD from './ElaboratedProductsProductsInCRUD.vue'
-    import {RulesSelection,RulesString,RulesFloatGEZ} from 'vuetify_rules'
+    import {round,RulesSelection,RulesString,RulesFloatGEZ} from 'vuetify_rules'
     import {empty_products_in} from '../empty_objects.js'
     export default {
         components: {
@@ -85,6 +85,7 @@
         },
         methods: {
             empty_products_in,
+            round,
             RulesFloatGEZ,
             RulesSelection,
             RulesString,
@@ -101,7 +102,7 @@
                 if (this.mode=="D") return this.$t('Delete this elaborated product register')
             },
             acceptDialog(){                    
-                if (this.form_valid!=true) {
+                if (this.mode!="D" && this.form_valid!=true) {
                     this.$refs.form.validate()
                     return
                 }
@@ -178,6 +179,15 @@
         created(){
             // Guess crud mode
             this.newep=Object.assign({},this.ep)
+            if (this.newep.final_amount != null && this.newep.final_amount !== '') {
+                this.newep.final_amount = Number(this.newep.final_amount)
+            }
+            if (Array.isArray(this.newep.products_in)) {
+                this.newep.products_in = this.newep.products_in.map(item => ({
+                    ...item,
+                    amount: (item.amount != null && item.amount !== '') ? Number(item.amount) : item.amount
+                }))
+            }
         }
     }
 </script>

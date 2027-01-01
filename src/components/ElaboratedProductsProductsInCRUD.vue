@@ -76,7 +76,7 @@
                 if (this.mode=="D") return this.$t('Delete this product')
             },
             acceptDialog(){                    
-                if (this.form_valid!=true) {
+                if (this.mode!="D" && this.form_valid!=true) {
                     this.$refs.form.validate()
                     return
                 }
@@ -98,6 +98,9 @@
         },
         created(){
             this.newproduct_in=Object.assign({},this.product_in)
+            if (this.newproduct_in.amount != null && this.newproduct_in.amount !== '') {
+                this.newproduct_in.amount = Number(this.newproduct_in.amount)
+            }
         }
     }
 </script>
