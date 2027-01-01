@@ -77,6 +77,7 @@ export function empty_elaborated_products(){
         obsolete: false,
         products_in: [],
         comment: "",
+        recipes: null,
     }
 }
 export function empty_products_in(){

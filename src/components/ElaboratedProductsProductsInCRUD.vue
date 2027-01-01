@@ -76,7 +76,7 @@
                 if (this.mode=="D") return this.$t('Delete this product')
             },
             acceptDialog(){                    
-                if (this.form_valid!=true) {
+                if (this.mode!="D" && this.form_valid!=true) {
                     this.$refs.form.validate()
                     return
                 }
