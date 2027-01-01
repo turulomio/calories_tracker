@@ -5,6 +5,7 @@
             <v-form ref="form" v-model="form_valid" lazy-validation>                
                 <v-text-field data-test="ElaboratedProductsCRUD_Name" :readonly="['D','R'].includes(mode)" v-model="newep.name" :label="$t('Set name')" :placeholder="$t('Set name')" :rules="RulesString(200)" counter="200"/>
                 <v-autocomplete data-test="ElaboratedProductsCRUD_FoodTypes" :readonly="['D','R'].includes(mode)" :items="getArrayFromMap(useStore().food_types)" v-model="newep.food_types" :label="$t('Select product food type')" item-title="localname" item-value="url" :rules="RulesSelection(true)"></v-autocomplete>
+                <AutoCompleteApiIdName data-test="ElaboratedProductsCRUD_Recipes" v-model="newep.recipes" :url="`${useStore().apiroot}/api/recipes/`" :label="$t('Select associated recipe')" :readonly="['D','R'].includes(mode)" :clearable="['C','U'].includes(mode)" paginated />
                 <v-text-field data-test="ElaboratedProductsCRUD_Amount" :readonly="['D','R'].includes(mode)" v-model.number="newep.final_amount" :label="$t('Set your final amount')" :placeholder="$t('Set your final amount')" :rules="RulesFloatGEZ(10,true,3)" counter="10"/>
                 <v-checkbox data-test="ElaboratedProductsCRUD_Obsolete" :readonly="['D','R'].includes(mode)" v-model="newep.obsolete" :label="$t('Is obsolete?')"></v-checkbox>
                 <v-textarea data-test="ElaboratedProductsCRUD_Comment" :readonly="['D','R'].includes(mode)" v-model="newep.comment" :label="$t('Set your comment')" />              
@@ -47,11 +48,13 @@
 <script>
     import axios from 'axios'
     import { useStore } from '@/store.js'
+    import AutoCompleteApiIdName from './AutoCompleteApiIdName.vue'
     import ElaboratedProductsProductsInCRUD from './ElaboratedProductsProductsInCRUD.vue'
     import {round,RulesSelection,RulesString,RulesFloatGEZ} from 'vuetify_rules'
     import {empty_products_in} from '../empty_objects.js'
     export default {
         components: {
+            AutoCompleteApiIdName,
             ElaboratedProductsProductsInCRUD,
         },
         props: {

@@ -7,40 +7,8 @@
 
 <template>
     <div>
-        <v-autocomplete
-            v-if="returnobject==false"
-            v-model="new_value"
-            :items="entries"
-            :loading="loading"
-            @update:search="on_update_search"
-            item-title="name"
-            item-value="url"
-            no-data-text="You must select a item"
-            outlined
-            persistent-hint
-            :label="label"
-            placeholder="Start typing to Search"
-            prepend-icon="mdi-database-search"
-            :multiple="multiple"
-            :chips="multiple"
-        ></v-autocomplete>
-        <v-autocomplete
-            v-if="returnobject==true"
-            v-model="new_value"
-            :items="entries"
-            :loading="loading"
-            @update:search="on_update_search"
-            item-title="name"
-            return-object
-            no-data-text="You must select a item"
-            outlined
-            persistent-hint
-            :label="label"
-            placeholder="Start typing to Search"
-            prepend-icon="mdi-database-search"
-            :multiple="multiple"
-            :chips="multiple"
-        ></v-autocomplete>
+        <v-autocomplete v-if="returnobject==false" v-model="new_value" :items="entries" :loading="loading" @update:search="on_update_search" item-title="name" item-value="url" no-data-text="You must select a item" outlined persistent-hint :label="label" placeholder="Start typing to Search" prepend-icon="mdi-database-search" :multiple="multiple" :chips="multiple" :readonly="readonly" :clearable="clearable"></v-autocomplete>
+        <v-autocomplete v-if="returnobject==true" v-model="new_value" :items="entries" :loading="loading" @update:search="on_update_search" item-title="name" return-object no-data-text="You must select a item" outlined persistent-hint :label="label" placeholder="Start typing to Search" prepend-icon="mdi-database-search" :multiple="multiple" :chips="multiple" :readonly="readonly" :clearable="clearable"></v-autocomplete>
     </div>
 </template>
 <script>
@@ -76,6 +44,16 @@
                 required: false,
                 default: false,
             },
+            readonly:{
+                type: Boolean,
+                required: false,
+                default: false,
+            },
+            clearable:{
+                type: Boolean,
+                required: false,
+                default: false,
+            },
         },
         data(){ 
             return{
@@ -92,6 +70,7 @@
         methods: {
             useStore,
             on_update_search(search) {
+                if (this.readonly) return
                 // Items have already been loaded
                 if (search==null || search==""|| search.length<this.minchars) return
 
@@ -114,26 +93,22 @@
             },
         },
         mounted(){
-            if (this.new_value){ // Can be url or none
+            if (this.modelValue && !this.multiple){ // Can be url or none
                 this.loading=true
-                axios.get(this.new_value, this.myheaders())
+                axios.get(this.modelValue, this.myheaders())
                 .then((response) => {
                     if (this.returnobject){
                         this.entries=[response.data]
                         this.new_value=response.data
-
                     } else {
                         this.entries=[response.data]
                         this.new_value=response.data.url
                     }
-                    this.new_value=this.modelValue
-
-    
                     this.loading=false
                }, (error) => {
+                    this.loading=false
                     this.parseResponseError(error)
                 });
-
             }
         }
     }
