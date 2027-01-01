@@ -127,7 +127,7 @@
                         children: [
                             {
                                 name: this.$t("Add meal"),
-                                icon: "mdi-plus",
+                                icon: "mdi-plus-circle",
                                 code: function(){
                                     this.meals_crud_mode="C"
                                     this.meal=this.empty_meals()
@@ -136,8 +136,21 @@
                                 }.bind(this),
                             },
                             {
+                                name: this.$t("Add meal in selected day"),
+                                icon: "mdi-calendar-plus",
+                                code: function(){
+                                    this.meals_crud_mode="C"
+                                    this.meal=this.empty_meals()
+                                    const [year, month, day] = this.day.split('-').map(Number)
+                                    const now = new Date()
+                                    this.meal.datetime = new Date(year, month - 1, day, now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds()).toISOString()
+                                    this.key=this.key+1
+                                    this.meals_crud_dialog=true
+                                }.bind(this),
+                            },
+                            {
                                 name: this.$t("Delete selected day meals"),
-                                icon: "mdi-plus",
+                                icon: "mdi-delete-sweep",
                                 code: function(){
                                     var r = confirm(this.$t("Do you want to delete selected day meals?"))
                                     if(r == true) {
