@@ -8,7 +8,7 @@
                 <v-autocomplete :readonly="mode=='D'" :items="getArrayFromMap(store.recipes_links_types)" v-model="new_recipes_links.type" :label="$t('Select type')" item-title="localname" item-value="url" :rules="RulesSelection(true)" />
                 <v-text-field  v-if="show_link" :readonly="mode=='D'" v-model="new_recipes_links.link" :label="$t('Set an Internet link')" :placeholder="$t('Set an Internet link')" :rules="RulesString(2000,false)" counter="2000" autofocus/>
                 <v-file-input v-if="show_fileinput" show-size v-model="document" :label="$t('Select a document')" @change="on_fileinput_change" />
-                <PasteImage v-if="show_paste" v-model="pasted_image" :rules="RulesSelection(true)" :key="key"/>
+                <PasteImage v-if="show_paste" v-model="pasted_image" :initial-image="new_recipes_links.thumbnail" :readonly="mode=='D'" :rules="RulesSelection(mode=='C')" :key="key" />
             </v-form>
             <v-card-actions>
                 <v-spacer></v-spacer>
@@ -112,8 +112,8 @@ function reload_ui(){
     } else { // Documentos con enlace
         show_link.value = true
     }
-    if (props.mode === 'D') show_paste.value = false
-    if (new_recipes_links.value.type && store.recipes_links_types.has(new_recipes_links.value.type)) {
+    if (props.mode === 'D') show_fileinput.value = false
+    if (props.mode === 'C' && new_recipes_links.value.type && store.recipes_links_types.has(new_recipes_links.value.type)) {
         new_recipes_links.value.description = store.recipes_links_types.get(new_recipes_links.value.type).localname
     }
     key.value = key.value + 1
@@ -124,7 +124,7 @@ watch(() => new_recipes_links.value?.type, () => {
 })
 
 async function acceptDialog(){       
-    if (form_valid.value !== true) {
+    if (props.mode !== 'D' && form_valid.value !== true) {
         form.value.validate()
         return
     }
