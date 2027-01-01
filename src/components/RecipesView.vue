@@ -8,6 +8,7 @@
         <v-tabs  bg-color="primary" dark  v-model="tab" >
             <v-tab key="documentation">{{ $t('Documentation') }}<v-badge color="error" class="ml-2" inline :content="new_recipe.recipes_links.length.toString()"/></v-tab>
             <v-tab key="elaborations">{{ $t('Elaborations') }}<v-badge color="error" class="ml-2" inline :content="new_recipe.elaborations.length.toString()"/></v-tab>
+            <v-tab key="elaborated_products">{{ $t('Elaborated products') }}<v-badge color="error" class="ml-2" inline :content="elaborated_products.length.toString()"/></v-tab>
         </v-tabs>
         <v-window v-model="tab">
             <v-window-item key="documentation">      
@@ -18,6 +19,11 @@
             <v-window-item key="elaborations">  
                 <v-card outlined>
                     <TableElaborations ref="table_elaborations" :recipe="new_recipe" :key="key" @cruded="on_TableElaborations_cruded()"></TableElaborations>
+                </v-card>
+            </v-window-item>
+            <v-window-item key="elaborated_products">
+                <v-card outlined>
+                    <TableElaboratedProducts ref="table_elaborated_products" :elaborated_products="elaborated_products" :key="key" @cruded="on_TableElaboratedProducts_cruded()"></TableElaboratedProducts>
                 </v-card>
             </v-window-item>
         </v-window>
@@ -37,6 +43,7 @@
     import RecipesMerge from './RecipesMerge.vue'
     import TableRecipesLinks from './TableRecipesLinks.vue'
     import TableElaborations from './TableElaborations.vue'
+    import TableElaboratedProducts from './TableElaboratedProducts.vue'
     import { useStore } from '@/store.js'
     export default {
         components:{
@@ -44,7 +51,8 @@
             MyMenuInline,
             RecipesMerge,
             TableRecipesLinks,
-            TableElaborations
+            TableElaborations,
+            TableElaboratedProducts
         },
         props: {
             recipe: { //Is a item of RecipesFullViewSet
@@ -108,6 +116,11 @@
                 dialog_recipes_merge:false,
             }  
         },
+        computed: {
+            elaborated_products(){
+                return this.getArrayFromMap(this.useStore().elaborated_products).filter(o => o.recipes == this.new_recipe.url)
+            }
+        },
         watch:{
         },
         methods: { 
@@ -130,6 +143,9 @@
             },
             async on_TableElaborations_cruded(){
                 await this.update_recipe()
+            },
+            on_TableElaboratedProducts_cruded(){
+                this.key=this.key+1
             },
             async on_RecipesMerge_merged(){
                 this.dialog_recipes_merge=false
