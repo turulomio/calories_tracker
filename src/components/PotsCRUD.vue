@@ -54,17 +54,19 @@
                 if (this.mode=="U") return this.$t('Update this pot')
                 if (this.mode=="D") return this.$t('Delete this pot')
             },
-            acceptDialog(){       
-                if (this.mode!="D" && this.form_valid!=true) {
-                    this.$refs.form.validate()
-                    return
+            async acceptDialog(){       
+                if (this.mode!="D") {
+                    const { valid } = await this.$refs.form.validate()
+                    if (!valid) return
                 }
                 if (this.pasted_image){
                     this.new_pot.photo_mime=this.pasted_image.mime
                     this.new_pot.photo_content=this.pasted_image.image
                 }
+                const payload = { ...this.new_pot }
+                delete payload.thumbnail
                 if (this.mode=="C"){
-                    axios.post(`${this.useStore().apiroot}/api/pots/`, this.new_pot,  this.myheaders())
+                    axios.post(`${this.useStore().apiroot}/api/pots/`, payload,  this.myheaders())
                     .then((response) => {
                         this.useStore().pots.set(response.data.url,response.data)
                         this.$emit("cruded")
@@ -73,7 +75,7 @@
                     })
                 }
                 if (this.mode=="U"){
-                    axios.put(this.new_pot.url, this.new_pot,  this.myheaders())
+                    axios.put(this.new_pot.url, payload,  this.myheaders())
                     .then((response) => {
                         this.useStore().pots.set(response.data.url,response.data)
                         this.$emit("cruded")

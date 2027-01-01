@@ -124,13 +124,14 @@ watch(() => new_recipes_links.value?.type, () => {
 })
 
 async function acceptDialog(){       
-    if (props.mode !== 'D' && form_valid.value !== true) {
-        form.value.validate()
-        return
+    if (props.mode !== 'D') {
+        const { valid } = await form.value.validate()
+        if (!valid) return
     }
 
-    if (document.value){
-        const readed = await readDocument(document.value)
+    const file = Array.isArray(document.value) ? document.value[0] : document.value
+    if (file){
+        const readed = await readDocument(file)
         new_recipes_links.value.mime = readed.mime
         new_recipes_links.value.content = readed.doc
     }
@@ -139,8 +140,11 @@ async function acceptDialog(){
         new_recipes_links.value.content = pasted_image.value.image
     }
 
+    const payload = { ...new_recipes_links.value }
+    delete payload.thumbnail
+
     if (props.mode === 'C'){
-        axios.post(`${store.apiroot}/api/recipes_links/`, new_recipes_links.value, myheaders())
+        axios.post(`${store.apiroot}/api/recipes_links/`, payload, myheaders())
         .then(() => {
             emit('cruded')
         }, (error) => {
@@ -148,7 +152,7 @@ async function acceptDialog(){
         })
     }
     if (props.mode === 'U'){
-        axios.put(new_recipes_links.value.url, new_recipes_links.value, myheaders())
+        axios.put(new_recipes_links.value.url, payload, myheaders())
         .then(() => {
             emit('cruded')
         }, (error) => {

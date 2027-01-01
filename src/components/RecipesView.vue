@@ -64,6 +64,7 @@
                 tab:1,
                 key:0,
                 loading:true,
+                new_recipe:null,
                 items: [
                     {
                         subheader:this.$t('Recipe options'),
@@ -154,7 +155,7 @@
 
 
             update_recipe(){
-                axios.get(this.recipe.url, this.myheaders())
+                return axios.get(this.recipe.url, this.myheaders())
                 .then((response) => {
                     this.new_recipe=response.data
                     this.update_thumbnails()
