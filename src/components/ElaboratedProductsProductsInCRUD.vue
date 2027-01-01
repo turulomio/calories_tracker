@@ -98,9 +98,6 @@
         },
         created(){
             this.newproduct_in=Object.assign({},this.product_in)
-            if (this.newproduct_in.amount != null && this.newproduct_in.amount !== '') {
-                this.newproduct_in.amount = Number(this.newproduct_in.amount)
-            }
         }
     }
 </script>

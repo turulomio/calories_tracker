@@ -179,15 +179,6 @@
         created(){
             // Guess crud mode
             this.newep=Object.assign({},this.ep)
-            if (this.newep.final_amount != null && this.newep.final_amount !== '') {
-                this.newep.final_amount = Number(this.newep.final_amount)
-            }
-            if (Array.isArray(this.newep.products_in)) {
-                this.newep.products_in = this.newep.products_in.map(item => ({
-                    ...item,
-                    amount: (item.amount != null && item.amount !== '') ? Number(item.amount) : item.amount
-                }))
-            }
         }
     }
 </script>
