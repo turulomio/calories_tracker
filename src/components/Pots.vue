@@ -108,29 +108,24 @@
                 //Pressing enter
                 this.update_pots() 
             },
-            update_pots(){          
-                var r=[]
-                this.getArrayFromMap(this.useStore().pots).forEach(p=>{
-                    if (p.name.toLowerCase().includes(this.search.toLowerCase())){
-                        p.thumbnail=imgNoImage
-                        p.item_key=null//Used for table-item key
-                        if (p.photo){
-                            axios.get(`${p.photo.url_thumbnail}`, this.myheaders())
-                            .then((responsethumbnail) => {
-                                p.thumbnail=responsethumbnail.data
-                                p.item_key=p.url
-                        r.push(p)
-                            }, (error) => {
-                                this.parseResponseError(error)
-                            });
-                        } else {
-                        r.push(p)
-
+            async update_pots(){
+                const matching = this.getArrayFromMap(this.useStore().pots).filter(p =>
+                    p.name.toLowerCase().includes(this.search.toLowerCase())
+                )
+                const results = await Promise.all(matching.map(async (p) => {
+                    const pot = { ...p, thumbnail: imgNoImage, item_key: p.url }
+                    if (pot.photo) {
+                        try {
+                            const responsethumbnail = await axios.get(`${pot.photo.url_thumbnail}`, this.myheaders())
+                            pot.thumbnail = responsethumbnail.data
+                        } catch (error) {
+                            this.parseResponseError(error)
                         }
                     }
-                })
-                this.pots=r
-                this.key=this.key+1
+                    return pot
+                }))
+                this.pots = results
+                this.key = this.key + 1
             },
         },
         created(){
