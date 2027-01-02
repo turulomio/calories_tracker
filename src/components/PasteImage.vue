@@ -11,12 +11,12 @@
         <v-container class="d-flex">
             <v-row class="flex-nowrap" align-self="center">
                 <v-col align-self="center">
-                    <v-text-field :readonly="readonly || text_readonly" @paste="pasteFunction" v-model="text" variant="outlined" prepend-icon="mdi-image" :append-icon="(!readonly && text) ? 'mdi-backspace' : undefined" @click:prepend="on_click_prepend" @click:append="on_text_backspace" :autofocus="!readonly" :placeholder="$t('Press Ctrl-V to paste an image')" :label="$t('Press Ctrl-V to paste an image')" :rules="rules"></v-text-field>
-                    <input ref="fileInput" type="file" accept="image/*" style="display: none;" @change="on_file_selected" />
+                    <v-text-field data-test="PasteImage_TextField" :readonly="readonly || text_readonly" @paste="pasteFunction" v-model="text" variant="outlined" prepend-icon="mdi-image" :append-icon="(!readonly && text) ? 'mdi-backspace' : undefined" @click:prepend="on_click_prepend" @click:append="on_text_backspace" :autofocus="!readonly" :placeholder="$t('Press Ctrl-V to paste an image')" :label="$t('Press Ctrl-V to paste an image')" :rules="rules"></v-text-field>
+                    <input data-test="PasteImage_FileInput" ref="fileInput" type="file" accept="image/*" style="display: none;" @change="on_file_selected" />
                 </v-col>
                 <v-col class="flex-grow-0">
                     <v-card variant="outlined">
-                        <v-img contain :width="height" :height="height" :src="preview_src"></v-img>
+                        <v-img data-test="PasteImage_Preview" contain :width="height" :height="height" :src="preview_src"></v-img>
                     </v-card>
                 </v-col>
             </v-row>

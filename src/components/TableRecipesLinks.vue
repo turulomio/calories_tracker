@@ -1,17 +1,17 @@
 <template>
     <div>
         <v-data-table density="compact" :headers="table_headers" :items="recipe.recipes_links" class="elevation-1" :items-per-page="10000" :sort-by="[{key:'name',order:'asc'}]" fixed-header :height="$attrs.height" ref="table_recipes_links">
-            <template #item.photo="{item}"><MiniImage v-if="item.thumbnail" :title="item.description || recipe.name" :thumbnail="item.thumbnail" :content-url="item.files ? item.files.url_content : null" /></template>
+            <template #item.photo="{item}"><div :data-test="`TableRecipesLinks_Photo${item.id}`"><MiniImage v-if="item.thumbnail" :title="item.description || recipe.name" :thumbnail="item.thumbnail" :content-url="item.files ? item.files.url_content : null" /></div></template>
             <template #item.datetime="{item}">{{localtime(item.datetime)}}</template>
             <template #item.type="{item}"><div v-html="useStore().recipes_links_types.get(item.type).localname"></div></template> 
             <template #item.link="{item}"><div @click="on_link_click(item)">{{item.link}}</div></template> 
-            <template #item.mime="{item}">{{ show_mime(item)}}</template> 
-            <template #item.size="{item}">{{ show_size(item)}}</template> 
+            <template #item.mime="{item}"><span :data-test="`TableRecipesLinks_Mime${item.id}`">{{ show_mime(item)}}</span></template>
+            <template #item.size="{item}"><span :data-test="`TableRecipesLinks_Size${item.id}`">{{ show_size(item)}}</span></template>
             
             <template #item.actions="{item}">
                 <v-icon v-if="item.files" small class="mr-2" @click="downloadItem(item)">mdi-download</v-icon>
-                <v-icon small class="mr-2" @click="editItem(item)">mdi-pencil</v-icon>
-                <v-icon small class="mr-2" @click="deleteItem(item)">mdi-delete</v-icon>
+                <v-icon :data-test="`TableRecipesLinks_IconEdit${item.id}`" small class="mr-2" @click="editItem(item)">mdi-pencil</v-icon>
+                <v-icon :data-test="`TableRecipesLinks_IconDelete${item.id}`" small class="mr-2" @click="deleteItem(item)">mdi-delete</v-icon>
             </template>
             <template #bottom></template>
         </v-data-table>   
