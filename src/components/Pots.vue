@@ -1,7 +1,7 @@
 <template>
     <div class="ma-4">
         <h1>{{ $t(`Pots`) }}
-            <MyMenuInline :items="menuinline_items()"></MyMenuInline>
+            <MyMenuInline data-test="Pots_MyMenuInline" :items="menuinline_items()"></MyMenuInline>
         </h1>
         <v-text-field class="ml-10 mr-10 mb-5" v-model="search" append-icon="mdi-magnify" :label="$t('Filter')" single-line hide-details :placeholder="$t('Add a string to filter table')"  v-on:keyup.enter="on_search_change()"></v-text-field>
   
@@ -10,8 +10,8 @@
             <template #item.name="{item}">{{ item.name }}</template>
             <template #item.volume="{item}">{{ round(item.volume,0) }}</template>
             <template #item.actions="{item}">
-                <v-icon small class="mr-2" @click="editPot(item)">mdi-pencil</v-icon>
-                <v-icon small @click="deletePot(item)">mdi-delete</v-icon>
+                <v-icon :data-test="`Pots_Table_IconEdit${item.id}`" small class="mr-2" @click="editPot(item)">mdi-pencil</v-icon>
+                <v-icon :data-test="`Pots_Table_IconDelete${item.id}`" small @click="deletePot(item)">mdi-delete</v-icon>
             </template>
             <template #bottom ></template>  
         </v-data-table>
@@ -108,29 +108,24 @@
                 //Pressing enter
                 this.update_pots() 
             },
-            update_pots(){          
-                var r=[]
-                this.getArrayFromMap(this.useStore().pots).forEach(p=>{
-                    if (p.name.toLowerCase().includes(this.search.toLowerCase())){
-                        p.thumbnail=imgNoImage
-                        p.item_key=null//Used for table-item key
-                        if (p.photo){
-                            axios.get(`${p.photo.url_thumbnail}`, this.myheaders())
-                            .then((responsethumbnail) => {
-                                p.thumbnail=responsethumbnail.data
-                                p.item_key=p.url
-                        r.push(p)
-                            }, (error) => {
-                                this.parseResponseError(error)
-                            });
-                        } else {
-                        r.push(p)
-
+            async update_pots(){
+                const matching = this.getArrayFromMap(this.useStore().pots).filter(p =>
+                    p.name.toLowerCase().includes(this.search.toLowerCase())
+                )
+                const results = await Promise.all(matching.map(async (p) => {
+                    const pot = { ...p, thumbnail: imgNoImage, item_key: p.url }
+                    if (pot.photo) {
+                        try {
+                            const responsethumbnail = await axios.get(`${pot.photo.url_thumbnail}`, this.myheaders())
+                            pot.thumbnail = responsethumbnail.data
+                        } catch (error) {
+                            this.parseResponseError(error)
                         }
                     }
-                })
-                this.pots=r
-                this.key=this.key+1
+                    return pot
+                }))
+                this.pots = results
+                this.key = this.key + 1
             },
         },
         created(){

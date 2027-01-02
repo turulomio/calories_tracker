@@ -8,11 +8,11 @@
                 <v-autocomplete :readonly="mode=='D'" :items="getArrayFromMap(store.recipes_links_types)" v-model="new_recipes_links.type" :label="$t('Select type')" item-title="localname" item-value="url" :rules="RulesSelection(true)" />
                 <v-text-field  v-if="show_link" :readonly="mode=='D'" v-model="new_recipes_links.link" :label="$t('Set an Internet link')" :placeholder="$t('Set an Internet link')" :rules="RulesString(2000,false)" counter="2000" autofocus/>
                 <v-file-input v-if="show_fileinput" show-size v-model="document" :label="$t('Select a document')" @change="on_fileinput_change" />
-                <PasteImage v-if="show_paste" v-model="pasted_image" :rules="RulesSelection(true)" :key="key"/>
+                <PasteImage v-if="show_paste" v-model="pasted_image" :initial-image="new_recipes_links.thumbnail" :readonly="mode=='D'" :rules="RulesSelection(mode=='C')" :key="key" />
             </v-form>
             <v-card-actions>
                 <v-spacer></v-spacer>
-                <v-btn color="primary" v-if="['C','U','D'].includes(mode)" @click="acceptDialog()">{{ button() }}</v-btn> 
+                <v-btn data-test="RecipesLinksCRUD_Button" color="primary" v-if="['C','U','D'].includes(mode)" @click="acceptDialog()">{{ button() }}</v-btn> 
                 <v-btn color="error" @click="emit('cruded')" >{{ $t("Cancel") }}</v-btn>
             </v-card-actions>
         </v-card>
@@ -112,8 +112,8 @@ function reload_ui(){
     } else { // Documentos con enlace
         show_link.value = true
     }
-    if (props.mode === 'D') show_paste.value = false
-    if (new_recipes_links.value.type && store.recipes_links_types.has(new_recipes_links.value.type)) {
+    if (props.mode === 'D') show_fileinput.value = false
+    if (props.mode === 'C' && new_recipes_links.value.type && store.recipes_links_types.has(new_recipes_links.value.type)) {
         new_recipes_links.value.description = store.recipes_links_types.get(new_recipes_links.value.type).localname
     }
     key.value = key.value + 1
@@ -124,13 +124,14 @@ watch(() => new_recipes_links.value?.type, () => {
 })
 
 async function acceptDialog(){       
-    if (form_valid.value !== true) {
-        form.value.validate()
-        return
+    if (props.mode !== 'D') {
+        const { valid } = await form.value.validate()
+        if (!valid) return
     }
 
-    if (document.value){
-        const readed = await readDocument(document.value)
+    const file = Array.isArray(document.value) ? document.value[0] : document.value
+    if (file){
+        const readed = await readDocument(file)
         new_recipes_links.value.mime = readed.mime
         new_recipes_links.value.content = readed.doc
     }
@@ -139,8 +140,11 @@ async function acceptDialog(){
         new_recipes_links.value.content = pasted_image.value.image
     }
 
+    const payload = { ...new_recipes_links.value }
+    delete payload.thumbnail
+
     if (props.mode === 'C'){
-        axios.post(`${store.apiroot}/api/recipes_links/`, new_recipes_links.value, myheaders())
+        axios.post(`${store.apiroot}/api/recipes_links/`, payload, myheaders())
         .then(() => {
             emit('cruded')
         }, (error) => {
@@ -148,7 +152,7 @@ async function acceptDialog(){
         })
     }
     if (props.mode === 'U'){
-        axios.put(new_recipes_links.value.url, new_recipes_links.value, myheaders())
+        axios.put(new_recipes_links.value.url, payload, myheaders())
         .then(() => {
             emit('cruded')
         }, (error) => {
