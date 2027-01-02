@@ -11,7 +11,13 @@
             </div>
 
 
-            <v-data-table density="compact" class="mt-4 elevation-1" :headers="meals_headers" :items="meals" :sort-by="[{key:'name',order:'asc'}]"  :items-per-page="10000" :loading="loading" :key="'T'+key">
+            <v-tabs bg-color="primary" dark v-model="tab">
+                <v-tab data-test="Meals_TabMeals" key="meals"><v-icon start>mdi-silverware-fork-knife</v-icon>{{ $t('Meals') }}<v-badge v-if="meals.length>0" color="error" class="ml-2" :content="meals.length" inline/></v-tab>
+                <v-tab data-test="Meals_TabCharts" key="charts"><v-icon start>mdi-chart-donut</v-icon>{{ $t('Summary and compliance') }}</v-tab>
+            </v-tabs>
+            <v-window v-model="tab" class="mt-4">
+                <v-window-item key="meals">
+            <v-data-table density="compact" class="elevation-1" :headers="meals_headers" :items="meals" :sort-by="[{key:'name',order:'asc'}]"  :items-per-page="10000" :loading="loading" :key="'T'+key">
                 <template #item.datetime="{item}">
                     {{localtime(item.datetime).slice(10)}}
                 </template>          
@@ -80,6 +86,11 @@
                     </tr>
                 </template>
             </v-data-table>
+                </v-window-item>
+                <v-window-item key="charts">
+                    <MealsCharts :meals="meals" :biometric="biometric" :key="'C'+key" />
+                </v-window-item>
+            </v-window>
         <!-- DIALOG MEALS CRUD -->
         <v-dialog v-model="meals_crud_dialog" width="45%">
             <v-card class="pa-4">
@@ -107,6 +118,7 @@
     import MyDatePicker from './reusing/MyDatePicker.vue'
     import MyMenuInline from './reusing/MyMenuInline.vue'
     import MealsCRUD from './MealsCRUD.vue'
+    import MealsCharts from './MealsCharts.vue'
     import ElaboratedProductsCRUD from './ElaboratedProductsCRUD.vue'
     import ProductsCRUD from './ProductsCRUD.vue'
     import {round,localtime} from 'vuetify_rules'
@@ -115,6 +127,7 @@
         components: {
             MyMenuInline,
             MealsCRUD,
+            MealsCharts,
             MyDatePicker,
             ElaboratedProductsCRUD,
             ProductsCRUD,
